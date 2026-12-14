@@ -1,91 +1,61 @@
-/* 13) Given the root of a binary tree, return the level order traversal of its nodes' values. (i.e., from left to right, level by level). */
+/* 14) You are given an array of integers nums, there is a sliding window of size k which is moving from the very left of the array to the very right. You can only see the k numbers in the window. Each time the sliding window moves right by one position. Return the max sliding window. */
 
 #include <stdio.h>
 #include <stdlib.h>
 
-struct TreeNode {
-    int val;
-    struct TreeNode *left;
-    struct TreeNode *right;
-};
-
-int** levelOrder(struct TreeNode* root, int* returnSize, int** returnColumnSizes) {
-    if (root == NULL) {
+int* maxSlidingWindow(int* nums, int numsSize, int k, int* returnSize) {
+    if (numsSize == 0 || k == 0) {
         *returnSize = 0;
-        *returnColumnSizes = NULL;
         return NULL;
     }
 
-    int** result = (int**)malloc(2000 * sizeof(int*));
-    *returnColumnSizes = (int*)malloc(2000 * sizeof(int));
-    *returnSize = 0;
-
-    struct TreeNode* queue[2000];
+    *returnSize = numsSize - k + 1;
+    int* result = (int*)malloc((*returnSize) * sizeof(int));
+    int* deque = (int*)malloc(numsSize * sizeof(int));
     int front = 0, rear = 0;
-    queue[rear++] = root;
+    int resIdx = 0;
 
-    while (front < rear) {
-        int levelSize = rear - front;
-        (*returnColumnSizes)[*returnSize] = levelSize;
-        result[*returnSize] = (int*)malloc(levelSize * sizeof(int));
-
-        for (int i = 0; i < levelSize; i++) {
-            struct TreeNode* curr = queue[front++];
-            result[*returnSize][i] = curr->val;
-            if (curr->left != NULL) {
-                queue[rear++] = curr->left;
-            }
-            if (curr->right != NULL) {
-                queue[rear++] = curr->right;
-            }
+    for (int i = 0; i < numsSize; i++) {
+        if (front < rear && deque[front] <= i - k) {
+            front++;
         }
-        (*returnSize)++;
+
+        while (front < rear && nums[deque[rear - 1]] <= nums[i]) {
+            rear--;
+        }
+
+        deque[rear++] = i;
+
+        if (i >= k - 1) {
+            result[resIdx++] = nums[deque[front]];
+        }
     }
 
+    free(deque);
     return result;
 }
 
-struct TreeNode* createNode(int val) {
-    struct TreeNode* newNode = (struct TreeNode*)malloc(sizeof(struct TreeNode));
-    newNode->val = val;
-    newNode->left = NULL;
-    newNode->right = NULL;
-    return newNode;
-}
-
-void printLevelOrder(int** res, int returnSize, int* returnColumnSizes) {
+void printArray(int* arr, int size) {
     printf("[");
-    for (int i = 0; i < returnSize; i++) {
-        printf("[");
-        for (int j = 0; j < returnColumnSizes[i]; j++) {
-            printf("%d", res[i][j]);
-            if (j < returnColumnSizes[i] - 1) printf(",");
-        }
-        printf("]");
-        if (i < returnSize - 1) printf(",");
+    for (int i = 0; i < size; i++) {
+        printf("%d", arr[i]);
+        if (i < size - 1) printf(",");
     }
     printf("]\n");
 }
 
 int main() {
     int returnSize;
-    int* returnColumnSizes;
 
-    struct TreeNode* root1 = createNode(3);
-    root1->left = createNode(9);
-    root1->right = createNode(20);
-    root1->right->left = createNode(15);
-    root1->right->right = createNode(7);
-    int** res1 = levelOrder(root1, &returnSize, &returnColumnSizes);
-    printLevelOrder(res1, returnSize, returnColumnSizes);
+    int nums1[] = {1, 3, -1, -3, 5, 3, 6, 7};
+    int* res1 = maxSlidingWindow(nums1, 8, 3, &returnSize);
+    printArray(res1, returnSize);
+    free(res1);
 
-    struct TreeNode* root2 = createNode(1);
-    int** res2 = levelOrder(root2, &returnSize, &returnColumnSizes);
-    printLevelOrder(res2, returnSize, returnColumnSizes);
-
-    struct TreeNode* root3 = NULL;
-    int** res3 = levelOrder(root3, &returnSize, &returnColumnSizes);
-    printLevelOrder(res3, returnSize, returnColumnSizes);
+    int nums2[] = {1};
+    int* res2 = maxSlidingWindow(nums2, 1, 1, &returnSize);
+    printArray(res2, returnSize);
+    free(res2);
 
     return 0;
 }
